@@ -68,14 +68,13 @@ python3 cli.py -o cqupt.ics 2020220202 --start-day 2020-03-01
 
 本程序现支持多种课表数据源，当前已经接入的有：
 
-- `redrock` 重庆邮电大学红岩网校开发的「掌上重邮」app 数据源（默认）
-- `wecqupt` 蓝山工作室开发的「We重邮」小程序数据源（2022 年起，We重邮 开始认证请求课表的微信用户的小程序 OpenID，若未提供可能无法获取数据，可使用 `WE_OPENID` 环境变量传入）
+- `redrock` 重庆邮电大学红岩网校开发的「掌上重邮」app 数据源（默认；若接口要求认证，可使用环境变量 `REDROCK_TOKEN` 提供 Bearer token，或使用 `REDROCK_IDNUM` 提供身份证/统一认证码后 6 位进行临时登录）
 - `jwzxdirect` 从教务在线直接爬取（关于教务在线数据源的使用详见[文档](docs/jwzxdirect.md)）
 
 您可以通过在指定 provider 参数修改使用的数据源，如：
 
 ```
-python3 cli.py --provider wecqupt 2020220202
+python3 cli.py --provider jwzxdirect 2020220202
 ```
 
 对于服务器端，您可以使用环境变量 `DEFAULT_PROVIDERS` 来指定加载的数据源和顺序，例如如果我们希望只依次序使用教务在线数据源和掌上重邮数据源，则可以这样执行：

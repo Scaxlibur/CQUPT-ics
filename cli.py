@@ -14,7 +14,7 @@ parser.add_argument("--disable-exam", help="Disable exam information in ICS file
 parser.add_argument("--disable-class", help="Disable class information in ICS file", default=False, action='store_true')
 parser.add_argument("--disable-geo", help="Disable location data in ICS File", default=False, action='store_true')
 parser.add_argument("--start-day", type=str, help="Specify the first Monday the term starts, in format YYYY-MM-dd. E.g: 1970-01-01", default="1970-01-01")
-parser.add_argument("--provider", type=str, help="Specify data provider")
+parser.add_argument("--provider", type=str, choices=providers.providers.keys(), help="Specify data provider")
 
 async def main():
 	config = parser.parse_args()
