@@ -77,6 +77,9 @@ async def get_events(student_id: str, mode: int, enable_geo: bool = True, provid
 		date -= timedelta(weeks = now_week - 1)
 		start_day = datetime(date.year, date.month, date.day)
 
+	if start_day == datetime(1970, 1, 1):
+		raise Exception("未能获取周次，请检查网络连通性或数据源故障")
+
 	class_time = [None, (8, 0), (8, 55), (10, 15), (11, 10), (14, 0), (14, 55), 
 		(16, 15), (17, 10), (19, 0), (19, 55), (20, 50), (21, 45)]
 	weeks = [None]
@@ -86,9 +89,6 @@ async def get_events(student_id: str, mode: int, enable_geo: bool = True, provid
 			single_week.append(start_day)
 			start_day += timedelta(days = 1)
 		weeks.append(single_week)
-
-	if start_day == datetime(1970, 1, 1):
-		raise Exception("未能获取周次，请检查网络连通性或数据源故障")
 
 	for _class in classes:
 		custom_geo = ""

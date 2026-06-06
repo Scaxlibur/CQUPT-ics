@@ -1,2 +1,2 @@
 requests-html
-asyncio
+lxml_html_clean

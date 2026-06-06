@@ -24,7 +24,7 @@ async def main():
 	f = None
 	if config.output != "-":
 		try:
-			f = open(config.output, "w")
+			f = open(config.output, "w", encoding="utf-8", newline="")
 			writer = f.write
 		except:
 			pass
@@ -71,5 +71,4 @@ async def main():
 		f.close()
 			
 if __name__ == "__main__":
-	mainloop = asyncio.get_event_loop_policy().get_event_loop()
-	mainloop.run_until_complete(main())
+	asyncio.run(main())

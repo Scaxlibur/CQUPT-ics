@@ -8,7 +8,6 @@ import providers
 import uvicorn
 from fastapi import FastAPI, Request, HTTPException
 from fastapi.responses import Response, StreamingResponse
-from urllib.parse import unquote
 
 START_DAY_STR = os.getenv("START_DAY") if os.getenv(
 	"START_DAY") else "1970-01-01"
@@ -56,7 +55,7 @@ async def respond_ics(stu_id: str, request: Request):
 		else:
 			provider_list = DEFAULT_PROVIDERS
 	except:
-		return Response(status_code=400, content="请求了无效的数据源")
+		return Response(status_code=400, content="请求了无效的数据源", media_type="text/plain; charset=utf-8")
 
 	err_message = ""
 	for provider in provider_list:
@@ -75,7 +74,7 @@ async def respond_ics(stu_id: str, request: Request):
 			err_message += f"${str(provider)}: ${e.args[0]}\n"
 			continue
 		content = generate_stream_response(gen, first_val)
-		return StreamingResponse(content)
+		return StreamingResponse(content, media_type="text/calendar; charset=utf-8")
 	if err_message:
 		raise HTTPException(503, detail=err_message)
 

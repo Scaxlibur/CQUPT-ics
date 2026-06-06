@@ -6,6 +6,8 @@ import requests_html
 import os
 from providers.basetype import ProviderBaseType
 
+REQUEST_EXCEPTIONS = requests_html.requests.exceptions
+
 if os.getenv("WE_OPENID"):
 	print("已加载We重邮数据源ID: %s" % os.getenv("WE_OPENID"))
 
@@ -28,10 +30,10 @@ class WeCQUPTProvider(ProviderBaseType):
 			r = await session.post(url = WeCQUPTProvider.APIROOT + '/get_kebiao.php', data = json.dumps(data), headers = WeCQUPTProvider.HEADERS, verify = False, timeout = 1)
 			r.raise_for_status()
 			response_json = r.json()
-		except requests_html.requests.exceptions.Timeout:
+		except REQUEST_EXCEPTIONS.Timeout:
 			error_msg = "课表请求超时"
 			logging.debug(error_msg)
-		except requests_html.requests.exceptions.HTTPError as err:
+		except REQUEST_EXCEPTIONS.HTTPError as err:
 			err_code = err.response.status_code
 			error_msg = f"课表请求返回了 HTTP {err_code} 错误"
 			logging.debug(error_msg)
@@ -72,10 +74,10 @@ class WeCQUPTProvider(ProviderBaseType):
 			r = await session.post(url = WeCQUPTProvider.APIROOT + '/get_ks.php', data = json.dumps(data), headers = WeCQUPTProvider.HEADERS, verify = False, timeout = 10)
 			r.raise_for_status()
 			response_json = r.json()
-		except session.exceptions.Timeout:
+		except REQUEST_EXCEPTIONS.Timeout:
 			error_msg = "考试请求超时"
 			logging.debug(error_msg)
-		except session.exceptions.HTTPError as err:
+		except REQUEST_EXCEPTIONS.HTTPError as err:
 			err_code = err.response.status_code
 			error_msg = f"考试请求返回了 HTTP {err_code} 错误"
 			logging.debug(error_msg)
