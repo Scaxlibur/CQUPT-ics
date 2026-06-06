@@ -4,43 +4,37 @@ import providers
 import hashlib
 from cqupt_ics.location import get_location
 from cqupt_ics.report import report
+from cqupt_ics.ical import content_line
 from datetime import datetime, timedelta
 
 ICS_CLASS = 1
 ICS_EXAM = 2
 ICS_ALL = ICS_CLASS | ICS_EXAM
 
-ICS_HEADER = """BEGIN:VCALENDAR\r
-METHOD:PUBLISH\r
-PRODID:-//CQUPT-ics//CN\r
-VERSION:2.0\r
-X-WR-CALNAME:课表\r
-X-WR-TIMEZONE:Asia/Shanghai\r
-CALSCALE:GREGORIAN\r
-BEGIN:VTIMEZONE\r
-TZID:Asia/Shanghai\r
-BEGIN:STANDARD\r
-TZOFFSETFROM:+0800\r
-RRULE:FREQ=YEARLY;UNTIL=19910914T150000Z;BYMONTH=9;BYDAY=3SU\r
-DTSTART:19890917T000000\r
-TZNAME:GMT+8\r
-TZOFFSETTO:+0800\r
-END:STANDARD\r
-END:VTIMEZONE\r
-"""
+ICS_HEADER = "\r\n".join([
+	"BEGIN:VCALENDAR",
+	"METHOD:PUBLISH",
+	"PRODID:-//CQUPT-ics//CN",
+	"VERSION:2.0",
+	"X-WR-CALNAME:课表",
+	"X-WR-TIMEZONE:Asia/Shanghai",
+	"CALSCALE:GREGORIAN",
+	"BEGIN:VTIMEZONE",
+	"TZID:Asia/Shanghai",
+	"BEGIN:STANDARD",
+	"TZOFFSETFROM:+0800",
+	"RRULE:FREQ=YEARLY;UNTIL=19910914T150000Z;BYMONTH=9;BYDAY=3SU",
+	"DTSTART:19890917T000000",
+	"TZNAME:GMT+8",
+	"TZOFFSETTO:+0800",
+	"END:STANDARD",
+	"END:VTIMEZONE",
+	"",
+])
 
 ICS_FOOTER = "END:VCALENDAR"
 
 requests.packages.urllib3.disable_warnings()
-
-def fold_line(text: str):
-	ret = ""
-	# DESCRIPTION: length 12, 75-12-1=62
-	while len(text) >= 62:
-		ret += text[:62] + "\r\n"
-		text = " " + text[62:]
-	ret += text
-	return ret
 
 async def get_events(student_id: str, mode: int, enable_geo: bool = True, provider: providers.ProviderBaseType = providers.RedrockProvider, start_day: datetime = datetime(1970, 1, 1)):
 	runtime = datetime.now().strftime('%Y%m%dT%H%M%SZ')
@@ -96,7 +90,7 @@ async def get_events(student_id: str, mode: int, enable_geo: bool = True, provid
 		logging.debug(f"处理【{f'[{class_id}考试] ' if cid == 'TEST' else ''}{name}】{'' if cid == 'TEST' else raw_week}")
 
 		if enable_geo:
-			custom_geo = get_location(location)
+			custom_geo = "\r\n" + get_location(location)
 		else:
 			custom_geo = ""
 
@@ -121,16 +115,17 @@ async def get_events(student_id: str, mode: int, enable_geo: bool = True, provid
 
 			start_time = class_start_time.strftime('%Y%m%dT%H%M%S')
 			end_time = class_end_time.strftime('%Y%m%dT%H%M%S')
-			single_event = f"""BEGIN:VEVENT\r
-DTEND;TZID=Asia/Shanghai:{end_time}\r
-DESCRIPTION:{fold_line(description)}\r
-UID:CQUPT-{hashlib.md5(str(str(class_id) + str(start_time) + str(end_time)).encode('utf-8')).hexdigest()}\r
-DTSTAMP:{runtime}\r
-URL;VALUE=URI:{custom_geo}\r
-SUMMARY:{title}\r
-DTSTART;TZID=Asia/Shanghai:{start_time}\r
-END:VEVENT\r
-"""
+			uid = hashlib.md5(str(str(class_id) + str(start_time) + str(end_time)).encode('utf-8')).hexdigest()
+			single_event = "\r\n".join([
+				"BEGIN:VEVENT",
+				content_line("DTEND", end_time, params={"TZID": "Asia/Shanghai"}, escape=False),
+				content_line("DESCRIPTION", description),
+				content_line("UID", f"CQUPT-{uid}", escape=False),
+				content_line("DTSTAMP", runtime, escape=False),
+				content_line("SUMMARY", title),
+				content_line("LOCATION", location),
+				content_line("DTSTART", start_time, params={"TZID": "Asia/Shanghai"}, escape=False),
+			]) + custom_geo + "\r\nEND:VEVENT\r\n"
 			yield single_event
 
 async def get_ics(student_id: str, mode: int, enable_geo: bool = True, provider: providers.ProviderBaseType = providers.RedrockProvider, start_day: datetime = datetime(1970, 1, 1)):
